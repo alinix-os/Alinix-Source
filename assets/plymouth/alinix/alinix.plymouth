@@ -1,0 +1,8 @@
+[Plymouth Theme]
+Name=Alinix
+Description=Tema de boot minimalista do Alinix — logo branco centralizado sobre fundo preto com barra de progresso inteligente baseada no systemd.
+ModuleName=script
+
+[script]
+ImageDir=/usr/share/plymouth/themes/alinix
+ScriptFile=/usr/share/plymouth/themes/alinix/alinix.script

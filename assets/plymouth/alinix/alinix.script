@@ -1,0 +1,125 @@
+// Alinix Plymouth theme
+// Minimalist: white logo centered on pure black, with a smart progress bar
+// driven by systemd unit-load progress.
+
+// -------- Background --------
+Window.SetBackgroundTopColor(0.0, 0.0, 0.0);
+Window.SetBackgroundBottomColor(0.0, 0.0, 0.0);
+
+screen_width  = Window.GetWidth();
+screen_height = Window.GetHeight();
+
+// -------- Logo --------
+logo.image  = Image("logo.png");
+logo.sprite = Sprite(logo.image);
+logo.width  = logo.image.GetWidth();
+logo.height = logo.image.GetHeight();
+logo.x = screen_width  / 2 - logo.width  / 2;
+logo.y = screen_height / 2 - logo.height / 2 - 40;
+logo.sprite.SetX(logo.x);
+logo.sprite.SetY(logo.y);
+logo.sprite.SetOpacity(1);
+
+// -------- Progress bar --------
+progress_box.image  = Image("progress_box.png");
+progress_box.sprite = Sprite(progress_box.image);
+progress_box.width  = progress_box.image.GetWidth();
+progress_box.height = progress_box.image.GetHeight();
+progress_box.x = screen_width / 2 - progress_box.width / 2;
+progress_box.y = logo.y + logo.height + 50;
+progress_box.sprite.SetX(progress_box.x);
+progress_box.sprite.SetY(progress_box.y);
+
+progress_bar.original_image = Image("progress_bar.png");
+progress_bar.sprite = Sprite();
+progress_bar.sprite.SetX(progress_box.x);
+progress_bar.sprite.SetY(progress_box.y);
+
+// Smooth the fraction so the bar never jumps or goes backwards.
+progress = 0;
+
+fun progress_callback(duration, fraction) {
+    // "fraction" is the boot progress computed by plymouthd. Under systemd
+    // this reflects the ratio of loaded units to expected units, giving a
+    // realistic estimate rather than a fixed timer.
+    if (progress < fraction)
+        progress = progress + (fraction - progress) * 0.15;
+    else
+        progress = fraction;
+
+    width = Math.Int(progress_box.width * progress);
+    if (width < 1) width = 1;
+
+    resized = progress_bar.original_image.Scale(width, progress_box.height);
+    progress_bar.sprite.SetImage(resized);
+    progress_bar.sprite.SetX(progress_box.x);
+    progress_bar.sprite.SetY(progress_box.y);
+}
+
+Plymouth.SetBootProgressFunction(progress_callback);
+
+// -------- Subtle logo pulse for smooth idle animation --------
+pulse.time = 0;
+fun refresh_callback() {
+    pulse.time = pulse.time + 0.02;
+    opacity = 0.85 + 0.15 * Math.Cos(pulse.time * 2);
+    logo.sprite.SetOpacity(opacity);
+}
+Plymouth.SetRefreshFunction(refresh_callback);
+
+// -------- Password / question prompts (LUKS, etc.) --------
+prompt_active = 0;
+status = "normal";
+
+fun dialog_setup() {
+    local.box;
+    local.lock;
+    local.entry;
+
+    box.image  = Image("progress_box.png");
+    lock.image = Image("logo.png");
+
+    entry.image = Image("progress_bar.png");
+}
+
+fun display_normal_callback() {
+    global.status = "normal";
+    if (global.prompt_sprite) global.prompt_sprite = NULL;
+    logo.sprite.SetOpacity(1);
+}
+
+fun display_password_callback(prompt, bullets) {
+    global.status = "password";
+    // Dim the logo and show bullets as a simple centered string of dots.
+    logo.sprite.SetOpacity(0.4);
+
+    bullet_str = "";
+    for (i = 0; i < bullets; i++)
+        bullet_str += "*";
+
+    prompt_image = Image.Text(bullet_str, 1, 1, 1, 1, "Sans 20");
+    global.prompt_sprite = Sprite(prompt_image);
+    global.prompt_sprite.SetX(screen_width / 2 - prompt_image.GetWidth() / 2);
+    global.prompt_sprite.SetY(progress_box.y + 20);
+}
+
+Plymouth.SetDisplayNormalFunction(display_normal_callback);
+Plymouth.SetDisplayPasswordFunction(display_password_callback);
+
+// -------- Boot messages: keep the screen clean, only show critical text --------
+message_sprite = NULL;
+fun message_callback(text) {
+    if (global.message_sprite) global.message_sprite = NULL;
+    if (text == "") return;
+    image = Image.Text(text, 0.6, 0.6, 0.6, 1, "Sans 11");
+    global.message_sprite = Sprite(image);
+    global.message_sprite.SetX(screen_width / 2 - image.GetWidth() / 2);
+    global.message_sprite.SetY(screen_height - 60);
+}
+Plymouth.SetMessageFunction(message_callback);
+
+// -------- Quit: fade out --------
+fun quit_callback() {
+    logo.sprite.SetOpacity(1);
+}
+Plymouth.SetQuitFunction(quit_callback);

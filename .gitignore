@@ -1,0 +1,65 @@
+# ==============================================================================
+# Alinix — Global Git Ignore Configuration
+# ==============================================================================
+
+site/
+packages/
+
+# Packaging directories
+dist/
+
+# Chroot virtual filesystems, cache and temporary files
+# (We ignore the directories themselves to prevent Git from entering active mounts)
+build/chroot/**
+build/wget-log*
+
+# Generated ISO build outputs (large binaries — never version these)
+build/*.iso
+build/iso/live/filesystem.squashfs
+build/iso/boot/initrd.img
+build/iso/boot/vmlinuz
+
+
+# Reprepro APT repository generated files (except configurations)
+repo/db/
+repo/pool/
+repo/dists/
+
+# Package-specific build outputs
+packages/*/__pycache__/
+packages/*/node_modules/
+packages/*/dist/
+packages/*/build/
+packages/*/.venv/
+packages/*/*.deb
+packages/*/*.tar.gz
+packages/*/target/
+packages/*/*/target/
+**/target/
+
+# Global Python cache and virtual environments
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.pytest_cache/
+.venv/
+venv/
+ENV/
+env/
+
+# Global Node/JavaScript dependencies
+node_modules/
+package-lock.json
+
+# Local IDE & system configurations
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# AI assistant directories (claude, gemini, copilot, etc.)
+.claude/
+.gemini/
+.copilot/
+.openai/

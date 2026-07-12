@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=X-GNOME-Metatheme
+Name=Alinix-Dark
+Comment=A MacOS Tahoe like Gtk+ theme based on Elegant Design
+Encoding=UTF-8
+
+[X-GNOME-Metatheme]
+GtkTheme=Alinix-Dark
+MetacityTheme=Alinix-Dark
+IconTheme=Alinix-Dark
+CursorTheme=Adwaita
+ButtonLayout=close,minimize,maximize:menu
+
